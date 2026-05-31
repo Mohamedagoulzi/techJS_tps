@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter un livre</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-image: url('/library-7976837_1280.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      margin: 0;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .input-field {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      transition: all 0.3s ease;
+    }
+    .input-field::placeholder {
+      color: rgba(148, 163, 184, 0.8);
+    }
+    .input-field:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    select.input-field option {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <div class="glass-panel p-8 md:p-10 rounded-2xl w-full max-w-lg">
+    <h1 class="text-3xl font-semibold text-center mb-8 text-white tracking-tight">Ajouter un livre</h1>
+
+    <div class="space-y-5">
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Titre</label>
+        <input id="title" type="text" placeholder="Titre du livre" class="input-field w-full rounded-xl p-3"/>
+      </div>
+      
+      <div>
+        <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Auteur</label>
+        <input id="author" type="text" placeholder="Auteur" class="input-field w-full rounded-xl p-3"/>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Pages totales</label>
+            <input id="pages" type="number" placeholder="Nb de pages" class="input-field w-full rounded-xl p-3"/>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Pages lues</label>
+            <input id="pagesRead" type="number" placeholder="Pages lues" class="input-field w-full rounded-xl p-3"/>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Prix</label>
+            <input id="price" type="number" placeholder="Prix" class="input-field w-full rounded-xl p-3"/>
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Suggéré par</label>
+            <input id="suggestedBy" type="text" placeholder="Suggéré par" class="input-field w-full rounded-xl p-3"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Statut</label>
+            <select id="status" class="input-field w-full rounded-xl p-3 cursor-pointer">
+                <option value="Read">Read</option>
+                <option value="Re-read">Re-read</option>
+                <option value="DNF">DNF</option>
+                <option value="Currently reading">Currently reading</option>
+                <option value="Returned Unread">Returned Unread</option>
+                <option value="Want to read">Want to read</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1 ml-1">Format</label>
+            <select id="format" class="input-field w-full rounded-xl p-3 cursor-pointer">
+                <option value="Print">Print</option>
+                <option value="PDF">PDF</option>
+                <option value="Ebook">Ebook</option>
+                <option value="AudioBook">AudioBook</option>
+            </select>
+          </div>
+      </div>
+
+      <button onclick="addBook()"
+        class="btn-primary w-full text-white py-3.5 rounded-xl font-medium text-lg mt-6">
+        Ajouter à la bibliothèque
+      </button>
+
+      <div class="text-center mt-6">
+        <a href="/tracker.html"
+            class="text-slate-300 font-medium hover:text-white transition-colors duration-200">
+            Aller au tracker
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function addBook() {
+      const book = {
+        title:       document.getElementById("title").value,
+        author:      document.getElementById("author").value,
+        pages:       parseInt(document.getElementById("pages").value) || 0,
+        pagesRead:   parseInt(document.getElementById("pagesRead").value) || 0,
+        price:       parseFloat(document.getElementById("price").value) || 0,
+        suggestedBy: document.getElementById("suggestedBy").value,
+        status:      document.getElementById("status").value,
+        format:      document.getElementById("format").value,
+      };
+
+      if(!book.title || !book.author) {
+        alert("Veuillez remplir au moins le titre et l'auteur.");
+        return;
+      }
+
+      const res = await fetch("/books", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(book),
+      });
+
+      if (res.ok) {
+        alert("Livre ajouté avec succès.");
+        document.querySelectorAll('input').forEach(i => i.value = '');
+      }
+    }
+  </script>
+</body>
+</html>

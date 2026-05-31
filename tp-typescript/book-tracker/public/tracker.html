@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background-image: url('/background.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      margin: 0;
+    }
+    .header-glass {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .stat-glass {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    .card-glass {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+      transition: all 0.3s ease;
+    }
+    .card-glass:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.7);
+    }
+    .progress-bar-bg {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+    .btn-add {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+    }
+    .btn-add:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  
+  <header class="header-glass sticky top-0 z-50 px-8 py-5">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <h1 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">Mon Tracker</h1>
+      <a href="/" class="btn-add px-6 py-2.5 rounded-lg text-white font-medium shadow-sm">
+        Ajouter un livre
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl mx-auto w-full p-8">
+    <!-- Stats globales -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
+      <div class="stat-glass rounded-2xl p-6 flex flex-col items-center justify-center">
+        <p class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2">Livres terminés</p>
+        <p id="totalFinished" class="text-5xl font-light text-white">0</p>
+      </div>
+      <div class="stat-glass rounded-2xl p-6 flex flex-col items-center justify-center">
+        <p class="text-slate-400 text-sm font-medium uppercase tracking-wider mb-2">Pages lues</p>
+        <p id="totalPages" class="text-5xl font-light text-white">0</p>
+      </div>
+    </div>
+
+    <!-- Liste des livres -->
+    <div id="bookList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+  </main>
+
+  <script>
+    async function loadBooks() {
+      const res = await fetch("/books");
+      const books = await res.json();
+
+      // Stats globales
+      const finished = books.filter(b => b.finished).length;
+      const totalPages = books.reduce((sum, b) => sum + b.pagesRead, 0);
+      document.getElementById("totalFinished").textContent = finished;
+      document.getElementById("totalPages").textContent = totalPages.toLocaleString('fr-FR');
+
+      // Liste
+      const container = document.getElementById("bookList");
+      container.innerHTML = "";
+
+      books.forEach(book => {
+        const percent = book.pages > 0
+          ? Math.round((book.pagesRead / book.pages) * 100)
+          : 0;
+
+        container.innerHTML += `
+          <div class="card-glass rounded-2xl p-6 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex justify-between items-start mb-4">
+                  <h2 class="text-xl font-semibold text-white leading-tight">${book.title}</h2>
+                  <button onclick="deleteBook('${book._id}')" class="text-slate-500 hover:text-red-400 transition-colors ml-3" title="Supprimer">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+              </div>
+              
+              <p class="text-slate-300 font-medium mb-4">${book.author}</p>
+              
+              <div class="flex flex-wrap gap-2 mb-5">
+                <span class="badge px-3 py-1 text-xs font-medium rounded-md">${book.format}</span>
+                <span class="badge px-3 py-1 text-xs font-medium rounded-md">${book.status}</span>
+              </div>
+              
+              <p class="text-xs text-slate-500 mt-2">Suggéré par: ${book.suggestedBy || 'N/A'}</p>
+            </div>
+
+            <div class="mt-6 pt-6 border-t border-slate-700/50">
+              <div class="flex justify-between text-xs font-medium mb-2 text-slate-300">
+                <span>${book.pagesRead.toLocaleString('fr-FR')} / ${book.pages.toLocaleString('fr-FR')} pages</span>
+                <span>${percent}%</span>
+              </div>
+              <div class="w-full progress-bar-bg rounded-full h-2 mb-4">
+                <div class="progress-bar-fill h-full rounded-full transition-all duration-1000 ease-out" style="width: ${percent}%"></div>
+              </div>
+              
+              ${!book.finished ? `
+              <div class="flex gap-2 mb-4">
+                 <input type="number" id="add-pages-${book._id}" placeholder="+ pages" class="w-20 bg-slate-800 text-white border border-slate-600 rounded px-2 py-1 text-sm outline-none focus:border-blue-500">
+                 <button onclick="addPages('${book._id}')" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-1 rounded font-medium transition-colors">Ajouter</button>
+              </div>
+              ` : ''}
+
+              <div class="flex justify-between items-center">
+                ${book.finished 
+                  ? '<span class="text-emerald-400 text-sm font-medium">Terminé</span>' 
+                  : `<button onclick="finishBook('${book._id}')" class="text-emerald-400 border border-emerald-400/50 hover:bg-emerald-400/10 px-3 py-1 rounded-md text-xs font-medium transition-all">Marquer comme terminé</button>`}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    async function addPages(id) {
+      const input = document.getElementById(`add-pages-${id}`);
+      const add = parseInt(input.value);
+      if (!add || add <= 0) return;
+
+      await fetch(`/books/${id}/pages`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ addPages: add })
+      });
+      loadBooks();
+    }
+
+    async function finishBook(id) {
+      if(confirm("Confirmer la fin de la lecture ?")) {
+        await fetch(`/books/${id}/pages`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ finished: true })
+        });
+        loadBooks();
+      }
+    }
+
+    async function deleteBook(id) {
+      if(confirm("Confirmer la suppression ?")) {
+        await fetch("/books/" + id, { method: "DELETE" });
+        loadBooks();
+      }
+    }
+
+    loadBooks();
+  </script>
+</body>
+</html>

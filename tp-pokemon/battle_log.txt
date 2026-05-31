@@ -1,0 +1,22 @@
+=== NOUVEAU COMBAT: VULPIX VS PARAS ===
+   ⚡ VULPIX attaque!
+  💥 BOT subit 130 dégâts! (170 HP restants)
+  VULPIX utilise skull-bash! Inflige 130 dégâts!
+   🤖 Tour du BOT...
+  💥 JOUEUR subit 40 dégâts! (260 HP restants)
+  PARAS utilise scratch! Inflige 40 dégâts!
+   ⚡ VULPIX attaque!
+  💥 BOT subit 60 dégâts! (110 HP restants)
+  VULPIX utilise swift! Inflige 60 dégâts!
+   🤖 Tour du BOT...
+  💥 JOUEUR subit 20 dégâts! (240 HP restants)
+  PARAS utilise absorb! Inflige 20 dégâts!
+   ⚡ VULPIX attaque!
+  💥 BOT subit 80 dégâts! (30 HP restants)
+  VULPIX utilise tera-blast! Inflige 80 dégâts!
+   🤖 Tour du BOT...
+  💥 JOUEUR subit 80 dégâts! (160 HP restants)
+  PARAS utilise dig! Inflige 80 dégâts!
+   ⚡ VULPIX attaque!
+  💥 BOT subit 130 dégâts! (0 HP restants)
+  VULPIX utilise skull-bash! Inflige 130 dégâts!
